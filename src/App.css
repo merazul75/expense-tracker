@@ -172,3 +172,16 @@ body{
   .summary-stat .stat-copy small{font-size:9px}
   .summary-stat .stat-copy strong{font-size:clamp(11px,3.5vw,15px)}
 }
+
+/* Branded cold-start animation */
+.opening-splash{position:fixed;inset:0;z-index:1000;overflow:hidden;background:#07114b;animation:splash-exit 1.8s cubic-bezier(.65,0,.35,1) forwards;isolation:isolate}
+.opening-splash>img{width:100%;height:100%;object-fit:cover;animation:splash-focus 1.8s cubic-bezier(.2,.75,.25,1) forwards}
+.splash-flash{position:absolute;inset:-35%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.08) 47%,rgba(255,255,255,.75) 50%,rgba(63,220,255,.2) 54%,transparent 61%);transform:translateX(-65%) rotate(-8deg);mix-blend-mode:screen;animation:splash-flare 1.35s .12s ease-out forwards;pointer-events:none}
+.splash-brand{position:absolute;left:1.5rem;right:1.5rem;bottom:max(3.25rem,calc(env(safe-area-inset-bottom) + 2rem));display:grid;justify-items:center;gap:.3rem;color:white;text-align:center;text-shadow:0 3px 18px rgba(0,8,64,.85);animation:splash-copy 1.45s .2s both}
+.splash-brand strong{font-size:clamp(1.35rem,6vw,2rem);font-weight:800;letter-spacing:-.04em}
+.splash-brand span{color:#c8e8ff;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+@keyframes splash-focus{0%{transform:scale(1.08);filter:brightness(.72) saturate(.9)}28%{filter:brightness(1.12) saturate(1.12)}75%{transform:scale(1);filter:brightness(1) saturate(1)}100%{transform:scale(1.025);filter:brightness(1.08) saturate(1.08)}}
+@keyframes splash-flare{0%{transform:translateX(-65%) rotate(-8deg);opacity:0}18%{opacity:1}100%{transform:translateX(70%) rotate(-8deg);opacity:0}}
+@keyframes splash-copy{0%{opacity:0;transform:translateY(12px)}28%,78%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-4px)}}
+@keyframes splash-exit{0%,82%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.opening-splash,.opening-splash>img,.splash-flash,.splash-brand{animation-duration:.01ms;animation-delay:0s}}

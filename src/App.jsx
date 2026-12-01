@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bell, CalendarDays, Car, Check, ChevronDown, Clock3, Coffee, Coins, Edit2, Film, GraduationCap, HeartPulse, Home, Package, PiggyBank, Plus, Settings, Shapes, ShoppingBag, SlidersHorizontal, Tag, Trash2, TrendingUp, Wallet, X, Zap } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import './App.css';
+import splashArtwork from './assets/splash-wallet.webp';
 
 const CURRENCIES = [{code:'BDT',symbol:'৳',name:'Bangladeshi Taka'},{code:'USD',symbol:'$',name:'US Dollar'},{code:'EUR',symbol:'€',name:'Euro'},{code:'GBP',symbol:'£',name:'British Pound'},{code:'JPY',symbol:'¥',name:'Japanese Yen'}];
 const BASE_CATEGORIES = [
@@ -23,6 +24,7 @@ const presetRange=p=>{const t=new Date();if(p==='today')return{from:dateKey(t),t
 const monthsBetween=(a,b)=>{const s=parseDate(a),e=parseDate(b),c=new Date(s.getFullYear(),s.getMonth(),1),out=[];while(c<=e){out.push(monthKey(c));c.setMonth(c.getMonth()+1)}return out};
 
 function App(){
+  const [showSplash,setShowSplash]=useState(true);
   const [expenses,setExpenses]=useState(()=>JSON.parse(localStorage.getItem('expenses')||'[]'));
   const [budgets,setBudgets]=useState(()=>{const s=localStorage.getItem('monthlyBudgets');if(s)return JSON.parse(s);const old=Number(localStorage.getItem('initialBalance')||0);return old?{[monthKey(new Date())]:old}:{}});
   const [currency,setCurrency]=useState(()=>localStorage.getItem('onboardingCompleted')==='true'?JSON.parse(localStorage.getItem('currency')||JSON.stringify(CURRENCIES[0])):CURRENCIES[0]);
@@ -40,6 +42,7 @@ function App(){
   useEffect(()=>localStorage.setItem('userName',name),[name]);
   useEffect(()=>localStorage.setItem('userAvatar',avatar),[avatar]);
   useEffect(()=>localStorage.setItem('customCategories',JSON.stringify(customCats)),[customCats]);
+  useEffect(()=>{const timer=window.setTimeout(()=>setShowSplash(false),1800);return()=>window.clearTimeout(timer)},[]);
   const filtered=useMemo(()=>expenses.filter(e=>e.date>=range.from&&e.date<=range.to),[expenses,range]);
   const spent=useMemo(()=>filtered.reduce((s,e)=>s+Number(e.amount||0),0),[filtered]);
   const months=useMemo(()=>monthsBetween(range.from,range.to),[range]);
@@ -56,7 +59,7 @@ function App(){
   const saveExpense=e=>{e.preventDefault();const next={...form,amount:Number(form.amount)};setExpenses(v=>editingId?v.map(x=>x.id===editingId?{...next,id:editingId}:x):[...v,{...next,id:Date.now()}]);setExpenseOpen(false)};
   const removeExpense=id=>{setExpenses(v=>v.filter(e=>e.id!==id));if(editingId===id)setExpenseOpen(false)};
   const addCategory=n=>{const clean=n.trim();if(!clean)return null;const old=categories.find(c=>c.name.toLowerCase()===clean.toLowerCase());if(old)return old.id;const id=`custom-${Date.now()}`;setCustomCats(v=>[...v,{id,name:clean,color:'#64748b'}]);return id};
-  return <main className="app-shell">
+  return <><OpeningSplash visible={showSplash}/><main className="app-shell">
     <Header name={name} avatar={avatar} setAvatar={setAvatar} onSettings={()=>setSettingsOpen(true)}/>
     <button className="range-selector" onClick={()=>setFiltersOpen(true)}><CalendarDays size={20}/><span>{rangeLabel}</span><SlidersHorizontal size={18}/></button>
     {tab==='home'?<HomeView budget={budget} spent={spent} balance={balance} currency={currency} trend={trend} catData={catData} transactions={filtered} categories={categories} onEditBudget={()=>setBudgetOpen(true)} onEdit={editExpense} onDelete={removeExpense}/>:<ReportsView budget={budget} spent={spent} balance={balance} average={average} currency={currency} trend={trend} catData={catData} transactions={filtered} categories={categories} onEdit={editExpense} onDelete={removeExpense}/>} 
@@ -66,9 +69,10 @@ function App(){
     {budgetOpen&&<BudgetModal month={range.from.slice(0,7)} value={budgets[range.from.slice(0,7)]||0} currency={currency} close={()=>setBudgetOpen(false)} save={v=>{setBudgets(x=>({...x,[range.from.slice(0,7)]:v}));setBudgetOpen(false)}}/>}
     {settingsOpen&&<SettingsModal name={name} setName={setName} currency={currency} setCurrency={setCurrency} close={()=>setSettingsOpen(false)}/>} 
     {onboarding&&<OnboardingModal complete={(n,c)=>{setName(n);setCurrency(c);localStorage.setItem('onboardingCompleted','true');setOnboarding(false)}}/>}
-  </main>;
+  </main></>;
 }
 
+const OpeningSplash=({visible})=>visible?<div className="opening-splash" role="status" aria-label="Opening Expense Tracker"><img src={splashArtwork} alt=""/><div className="splash-flash"/><div className="splash-brand"><strong>Expense Tracker</strong><span>Track smarter. Spend better.</span></div></div>:null;
 const Header=({name,avatar,setAvatar,onSettings})=>{const ref=useRef(null),display=name||'Your Name',initials=display.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';return <header className="profile-header"><button className="avatar-button" onClick={()=>ref.current?.click()}>{avatar?<img src={avatar} alt=""/>:initials}</button><input ref={ref} hidden type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(f?.type.startsWith('image/')){const r=new FileReader();r.onload=()=>setAvatar(String(r.result||''));r.readAsDataURL(f)}}}/><div className="profile-copy"><span>{g},</span><strong>{display}</strong></div><div className="header-actions"><button aria-label="Notifications"><Bell size={21}/><i/></button><button onClick={onSettings} aria-label="Settings"><Settings size={21}/></button></div></header>};
 const Stat=({label,value,icon,tone,edit})=><div className={`summary-stat ${tone} ${edit?'editable':''}`} onClick={edit} role={edit?'button':undefined} tabIndex={edit?0:undefined} onKeyDown={event=>edit&&event.key==='Enter'&&edit()}><span className="stat-icon">{React.createElement(icon,{size:19})}</span><div className="stat-copy"><small>{label}</small><strong className={tone==='danger'?'danger-text':''}>{value}</strong></div></div>;
 const Trend=({data,currency})=><div className="trend-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={data} margin={{top:18,right:0,left:-22,bottom:0}}><CartesianGrid vertical={false} stroke="#dce7f5" strokeDasharray="5 5"/><XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={11} interval="preserveStartEnd"/><YAxis tickLine={false} axisLine={false} fontSize={10} width={46} tickFormatter={v=>v>=1000?`${Math.round(v/1000)}K`:v}/><Tooltip formatter={v=>[`${currency.symbol}${money(v)}`,'Spent']}/><Bar dataKey="value" radius={[6,6,2,2]} maxBarSize={65}>{data.map((item,index)=><Cell key={`${item.label}-${index}`} fill={index===data.length-1?'#0878f9':'#91c3f4'}/>) }<LabelList dataKey="value" position="top" fill="#0f172a" fontSize={10} fontWeight={700} formatter={value=>value>0?`${currency.symbol}${value>=1000?`${Math.round(value/1000)}K`:money(value)}`:''}/></Bar></BarChart></ResponsiveContainer></div>;
