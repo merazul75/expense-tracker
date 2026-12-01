@@ -15,7 +15,8 @@
 
 .modal-overlay {
   animation: fadeIn 0.2s ease-out;
-  background: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(15, 36, 68, 0.56) !important;
+  backdrop-filter: blur(14px);
 }
 
 @keyframes fadeIn {
@@ -108,4 +109,356 @@
   0% { left: -100%; }
   50% { left: 0%; }
   100% { left: 100%; }
+}
+
+/* Blue glass UI */
+body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(89, 157, 255, 0.2), transparent 30rem),
+    radial-gradient(circle at 88% 70%, rgba(102, 177, 255, 0.18), transparent 32rem),
+    linear-gradient(145deg, #f8fbff 0%, #edf5ff 48%, #e5f0ff 100%);
+  background-attachment: fixed;
+}
+
+.container {
+  position: relative;
+  min-height: 100dvh;
+}
+
+.mobile-header {
+  padding: 0.25rem 0.25rem 0;
+}
+
+.avatar,
+.currency-btn {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 24px rgba(60, 110, 180, 0.14);
+}
+
+.currency-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #0969ea;
+}
+
+.month-selector-bar,
+.summary-card-top,
+.transaction-item-modern,
+.analytics-card,
+.history-item,
+.settings-card {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 14px 35px rgba(68, 112, 173, 0.12), inset 0 0 0 1px rgba(209, 225, 247, 0.5);
+  backdrop-filter: blur(18px);
+}
+
+.month-selector-bar {
+  border-radius: 1.25rem;
+  padding: 0.75rem 0.9rem;
+}
+
+.month-selector-label {
+  color: #52627b;
+}
+
+.month-selector-label svg {
+  color: #1677ff;
+}
+
+.month-picker-inline {
+  border: 0;
+  background: transparent;
+  color: #10213c;
+  font-size: 1rem;
+  text-align: right;
+}
+
+.summary-card-top {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,.88), rgba(228,241,255,.78));
+  border-radius: 1.75rem;
+  padding: 1.25rem;
+  box-shadow: 0 18px 42px rgba(48, 105, 184, 0.17);
+}
+
+.summary-card-top::after,
+.modal-card::after {
+  content: '';
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  right: -75px;
+  top: -105px;
+  border-radius: 50%;
+  border: 24px solid rgba(43, 133, 255, 0.12);
+  pointer-events: none;
+}
+
+.stat-label {
+  color: #61708a;
+  font-size: 0.78rem;
+}
+
+.stat-value {
+  color: #10213c;
+}
+
+.stat-value.negative {
+  color: #ef3340;
+}
+
+.income .stat-indicator {
+  background: #1976ff;
+}
+
+.spent .stat-indicator {
+  background: #ff5e78;
+}
+
+.stat-indicator-savings {
+  background: #16c784;
+}
+
+.edit-btn {
+  color: #1976ff;
+  opacity: 1;
+}
+
+.chart-side {
+  filter: drop-shadow(0 8px 16px rgba(38, 105, 230, 0.14));
+}
+
+.transactions-title,
+.view-title {
+  color: #10213c;
+}
+
+.expense-list-modern {
+  gap: 0.8rem;
+}
+
+.transaction-item-modern {
+  padding: 0.8rem;
+}
+
+.icon-box {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 7px 18px rgba(68, 112, 173, 0.1);
+}
+
+.fab-btn,
+.btn-primary {
+  background: linear-gradient(145deg, #2690ff, #0759df);
+  box-shadow: 0 12px 28px rgba(10, 99, 232, 0.34), inset 0 1px 0 rgba(255,255,255,.4);
+}
+
+.bottom-nav {
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-bottom: 0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  box-shadow: 0 -12px 36px rgba(59, 105, 170, 0.13);
+  backdrop-filter: blur(22px);
+}
+
+.nav-item.active {
+  color: #0875f5;
+  background: rgba(30, 125, 255, 0.1);
+  border-radius: 1rem;
+}
+
+.modal-card {
+  isolation: isolate;
+  overflow-x: hidden;
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(238,246,255,.96));
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 0 30px 80px rgba(12, 42, 82, 0.32), inset 0 0 0 1px rgba(193, 215, 244, 0.45);
+}
+
+.modal-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.modal-card::after {
+  width: 240px;
+  height: 240px;
+  right: -88px;
+  top: -150px;
+  border-width: 34px;
+  border-color: rgba(30, 125, 255, 0.18);
+}
+
+.expense-modal-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.expense-modal-heading .modal-title {
+  margin: 0 0 0.25rem;
+  color: #10213c;
+}
+
+.expense-modal-heading p {
+  color: #65748d;
+}
+
+.expense-modal-icon,
+.onboarding-icon {
+  flex: 0 0 auto;
+  background: linear-gradient(145deg, #eef6ff, #d9eaff);
+  color: #0875f5;
+  border: 1px solid white;
+  box-shadow: 0 10px 24px rgba(23, 112, 239, 0.16);
+}
+
+.close-btn {
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(237, 243, 252, 0.9);
+  color: #10213c;
+}
+
+.field-with-icon {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.field-with-icon > svg {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+  color: #607089;
+  pointer-events: none;
+}
+
+.field-with-icon .input {
+  margin: 0;
+  padding-left: 3rem;
+}
+
+.input,
+.input-group-modern {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #cfdbee;
+  box-shadow: inset 0 1px 2px rgba(41, 72, 114, 0.04), 0 5px 14px rgba(64, 106, 164, 0.06);
+  color: #10213c;
+}
+
+.input:focus,
+.month-picker-inline:focus {
+  border-color: #1976ff;
+  box-shadow: 0 0 0 3px rgba(25, 118, 255, 0.13);
+  outline: none;
+}
+
+.select-input {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: linear-gradient(45deg, transparent 50%, #53627a 50%), linear-gradient(135deg, #53627a 50%, transparent 50%);
+  background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.form-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+.btn {
+  min-height: 52px;
+  border-radius: 1rem;
+}
+
+.btn-ghost {
+  background: rgba(225, 234, 246, 0.72);
+}
+
+.wallet-card-premium {
+  background: linear-gradient(145deg, #146ee6, #073f9b);
+}
+
+.onboarding-card {
+  background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(236,245,255,.98));
+}
+
+.onboarding-eyebrow {
+  color: #0875f5;
+}
+
+.splash-screen {
+  background: linear-gradient(145deg, #137bf4, #063f9e);
+}
+
+.splash-icon {
+  color: #0875f5;
+}
+
+@media (max-width: 480px) {
+  .modal-overlay {
+    padding: 0.75rem;
+    align-items: center;
+  }
+
+  .modal-card {
+    max-height: calc(100dvh - 1.5rem);
+    border-radius: 1.5rem;
+    padding: 1.25rem;
+  }
+
+  .expense-modal-heading {
+    padding-right: 2.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .expense-modal-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 1rem;
+  }
+
+  .expense-modal-heading .modal-title {
+    font-size: 1.35rem;
+  }
+
+  .expense-modal-heading p {
+    font-size: 0.875rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .form-actions {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .form-row,
+  .form-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .expense-modal-icon {
+    display: none;
+  }
 }

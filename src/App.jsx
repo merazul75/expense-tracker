@@ -6,7 +6,7 @@ import {
   X, Check,
   Home, Zap, HeartPulse, GraduationCap,
   PiggyBank, Coffee,
-  Coins, CalendarDays
+  Coins, CalendarDays, Tag, Shapes
 } from 'lucide-react';
 import {
   PieChart, Pie, Cell,
@@ -73,8 +73,11 @@ function App() {
   });
 
   const [currency, setCurrency] = useState(() => {
+    if (localStorage.getItem('onboardingCompleted') !== 'true') {
+      return CURRENCIES.find(item => item.code === 'BDT');
+    }
     const saved = localStorage.getItem('currency');
-    return saved ? JSON.parse(saved) : CURRENCIES[0];
+    return saved ? JSON.parse(saved) : CURRENCIES.find(item => item.code === 'BDT');
   });
 
   const [customCategories, setCustomCategories] = useState(() => {
@@ -831,59 +834,77 @@ const AddExpenseModal = ({
   return (
   <div className="modal-overlay" onClick={cancelForm}>
     <div className="card modal-card" onClick={(event) => event.stopPropagation()}>
-      <button className="close-btn" onClick={cancelForm}>
+      <button className="close-btn" onClick={cancelForm} aria-label="Close expense form">
         <X size={20} />
       </button>
-      <h2 className="modal-title">{editingId ? 'Edit Expense' : 'Add New Expense'}</h2>
+      <div className="expense-modal-heading">
+        <div className="expense-modal-icon"><Wallet size={27} /></div>
+        <div>
+          <h2 className="modal-title">{editingId ? 'Edit Expense' : 'Add New Expense'}</h2>
+          <p>Record your expense quickly and easily.</p>
+        </div>
+      </div>
       <form onSubmit={handleSubmit} className="modal-form">
         <div className="form-group">
           <label>Title</label>
-          <input
-            autoFocus
-            className="input"
-            placeholder="What was this for?"
-            value={formData.title}
-            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-            required
-          />
+          <div className="field-with-icon">
+            <Tag size={20} />
+            <input
+              autoFocus
+              className="input"
+              placeholder="What was this for?"
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              required
+            />
+          </div>
         </div>
         <div className="form-row">
           <div className="form-group">
             <label>Amount ({currency.symbol})</label>
-            <input
-              type="number" step="0.01" className="input" placeholder="0.00"
-              value={formData.amount}
-              onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-              required
-            />
+            <div className="field-with-icon">
+              <Coins size={20} />
+              <input
+                type="number" min="0" step="0.01" className="input" placeholder="0.00"
+                value={formData.amount}
+                onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                required
+              />
+            </div>
           </div>
           <div className="form-group">
             <label>Date</label>
-            <input
-              type="date" className="input"
-              value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-            />
+            <div className="field-with-icon">
+              <CalendarDays size={20} />
+              <input
+                type="date" className="input"
+                value={formData.date}
+                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+              />
+            </div>
           </div>
         </div>
         <div className="form-group">
           <label>Category</label>
-          <select
-            className="input select-input"
-            value={formData.category}
-            onChange={(e) => {
-              if (e.target.value === '__add_category__') {
-                setIsAddingCategory(true);
-                return;
-              }
-              setFormData({ ...formData, category: e.target.value });
-            }}
-          >
-            {categories.map(cat => (
-              <option key={cat.id} value={cat.id}>{cat.name}</option>
-            ))}
-            <option value="__add_category__">+ Add new category</option>
-          </select>
+          <div className="field-with-icon">
+            <Shapes size={20} />
+            <select
+              className="input select-input"
+              value={formData.category}
+              onChange={(e) => {
+                if (e.target.value === '__add_category__') {
+                  setIsAddingCategory(true);
+                  return;
+                }
+                setFormData({ ...formData, category: e.target.value });
+              }}
+            >
+              {categories.map(cat => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              ))}
+              <option value="__add_category__">+ Add new category</option>
+            </select>
+          </div>
           {isAddingCategory && (
             <div className="new-category-row">
               <input
