@@ -1,14 +1,14 @@
 {
   "name": "expense-tracker",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "android:sync": "npx cap sync android",
     "android:debug": "set \"JAVA_HOME=C:\\Program Files\\Android\\Android Studio\\jbr\" && set \"ANDROID_HOME=%LOCALAPPDATA%\\Android\\Sdk\" && npm run build && npx cap sync android && cd android && gradlew.bat assembleDebug",
-    "android:release": "set \"JAVA_HOME=C:\\Program Files\\Android\\Android Studio\\jbr\" && set \"ANDROID_HOME=%LOCALAPPDATA%\\Android\\Sdk\" && npm run build && npx cap sync android && cd android && gradlew.bat assembleRelease",
+    "android:release": "node scripts/release-apk.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

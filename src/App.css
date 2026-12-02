@@ -185,3 +185,73 @@ body{
 @keyframes splash-copy{0%{opacity:0;transform:translateY(12px)}28%,78%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-4px)}}
 @keyframes splash-exit{0%,82%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.opening-splash,.opening-splash>img,.splash-flash,.splash-brand{animation-duration:.01ms;animation-delay:0s}}
+
+/* Report category progress lines */
+.category-lines{display:grid;gap:.72rem}
+.category-line>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.3rem}
+.category-line strong{overflow:hidden;color:#25354d;font-size:.78rem;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.category-line span{display:flex;align-items:center;gap:.65rem;white-space:nowrap;color:#1e293b;font-size:.75rem}
+.category-line span small{min-width:30px;color:#718096;text-align:right}
+.category-track{height:5px;overflow:hidden;border-radius:99px;background:#e4ebf4}
+.category-track i{display:block;height:100%;border-radius:inherit;transition:width .35s ease}
+
+/* Whole transaction cards open Edit Expense */
+.transaction-row.interactive{cursor:pointer;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.transaction-row.interactive:hover{border-color:#bcd7fa;box-shadow:0 7px 18px rgba(43,91,156,.12);transform:translateY(-1px)}
+.transaction-row.interactive:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* Compact amount-first expense form */
+.easy-expense-modal{max-width:620px}
+.easy-expense-modal .modal-heading{margin-bottom:.8rem}
+.amount-label{text-align:center}
+.amount-entry{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.35rem 0 1rem}
+.amount-entry>span{color:#18283f;font-size:1.25rem;font-weight:750}
+.modal-card .amount-entry>input{width:min(190px,65vw);min-height:48px;margin:0;text-align:center;font-size:1.05rem;font-weight:700}
+.category-picker{padding:0;margin:0 0 1rem;border:0}
+.category-picker legend{margin-bottom:.5rem;color:#293a53;font-size:.78rem;font-weight:700}
+.category-picker>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
+.category-picker button{display:grid;min-width:0;min-height:56px;place-items:center;gap:.2rem;padding:.45rem .25rem;border:1px solid #d5dfed;border-radius:12px;background:rgba(255,255,255,.72);color:var(--category-color,#64748b);cursor:pointer}
+.category-picker button span{max-width:100%;overflow:hidden;color:#3e4b61;font-size:.65rem;text-overflow:ellipsis;white-space:nowrap}
+.category-picker button.active{border-color:var(--category-color);background:color-mix(in srgb,var(--category-color) 9%,white);box-shadow:0 0 0 2px color-mix(in srgb,var(--category-color) 16%,transparent)}
+.category-picker .new-category-choice{color:#64748b}
+.optional-label{color:#7b8799;font-weight:500}
+.expense-save{min-height:48px;margin-top:.25rem}
+@media(max-width:520px){
+  .modal-overlay:has(.easy-expense-modal){align-items:flex-end;padding:0}
+  .easy-expense-modal{width:100%;max-height:94dvh;padding:1rem;border-radius:22px 22px 0 0}
+  .easy-expense-modal:before{content:"";display:block;width:34px;height:4px;margin:-.4rem auto .75rem;border-radius:99px;background:#c4cedd}
+  .easy-expense-modal .modal-heading>svg{display:none}
+  .category-picker>div{gap:.38rem}
+  .category-picker button{min-height:52px}
+}
+@media(max-width:360px){.category-picker>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Denser mobile expense sheet */
+.easy-expense-modal{padding:1rem 1.1rem}
+.easy-expense-modal .close-btn{top:.75rem;right:.85rem;width:34px;height:34px}
+.easy-expense-modal .modal-heading{margin-bottom:.55rem}
+.easy-expense-modal .modal-heading h2{font-size:1.05rem}
+.easy-expense-modal .modal-heading p{font-size:.74rem}
+.easy-expense-modal .amount-label{display:flex;align-items:center;justify-content:center;gap:.65rem;margin:0 0 .65rem;text-align:left}
+.easy-expense-modal .amount-entry{margin:0}
+.easy-expense-modal .amount-entry>span{font-size:1rem}
+.easy-expense-modal .amount-entry>input{width:145px;min-height:40px;margin:0;padding:.45rem .65rem;font-size:.95rem}
+.easy-expense-modal .category-picker{margin-bottom:.65rem}
+.easy-expense-modal .category-picker legend{margin-bottom:.35rem}
+.easy-expense-modal .category-picker>div{gap:.35rem}
+.easy-expense-modal .category-picker button{min-height:46px;gap:.08rem;padding:.3rem .2rem;border-radius:10px}
+.easy-expense-modal .category-picker button svg{width:16px;height:16px}
+.easy-expense-modal .category-picker button span{font-size:.61rem}
+.easy-expense-modal label{margin-bottom:.55rem}
+.easy-expense-modal .field-with-icon input{min-height:42px;margin-top:.28rem;padding-top:.5rem;padding-bottom:.5rem}
+.easy-expense-modal .expense-save{min-height:43px;margin-top:.05rem}
+.easy-expense-modal .delete-btn{margin-top:.35rem;padding:.45rem}
+@media(max-width:520px){
+  .easy-expense-modal{max-height:91dvh;padding:.75rem .9rem calc(.8rem + env(safe-area-inset-bottom))}
+  .easy-expense-modal:before{margin:-.25rem auto .55rem}
+  .easy-expense-modal .modal-heading{min-height:34px;margin-bottom:.35rem;padding-right:2.3rem}
+  .easy-expense-modal .modal-heading p{display:none}
+  .easy-expense-modal .amount-label{justify-content:space-between;margin-bottom:.5rem}
+  .easy-expense-modal .category-picker{margin-bottom:.5rem}
+  .easy-expense-modal .category-picker button{min-height:43px}
+}
