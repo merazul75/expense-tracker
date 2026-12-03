@@ -190,7 +190,13 @@ export async function syncReminderSchedule(preferences, expenses, { requestPermi
   const notifications = [];
 
   for (let offset = 0; offset < REMINDER_HORIZON_DAYS; offset += 1) {
-    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hours, minutes, 0, 0);
+    let at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hours, minutes, 0, 0);
+    // A minute-only time picker can cross :00 while the user presses Save. Keep
+    // the first reminder today when it is less than one minute late.
+    if (offset === 0 && at <= now && now - at < 60000) {
+      const graceTime = new Date(now.getTime() + 5000);
+      if (localDateKey(graceTime) === localDateKey(now)) at = graceTime;
+    }
     const date = localDateKey(at);
     if (at <= now) continue;
     if (preferences.smart && expenses.some(expense => expense.date === date)) continue;
