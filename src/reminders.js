@@ -199,7 +199,8 @@ export async function syncReminderSchedule(preferences, expenses, { requestPermi
     }
     const date = localDateKey(at);
     if (at <= now) continue;
-    if (preferences.smart && expenses.some(expense => expense.date === date)) continue;
+    const explicitlyIncludedToday = offset === 0 && preferences.includeToday === date;
+    if (preferences.smart && !explicitlyIncludedToday && expenses.some(expense => expense.date === date)) continue;
     notifications.push(buildNotification({ id: dayNotificationId(at), at, preferences, date }));
   }
 
@@ -232,18 +233,30 @@ export async function sendTestNotification(preferences) {
   if (permission !== 'granted') throw new Error('Notification permission was not granted.');
   await ensureReminderChannels();
   await LocalNotifications.cancel({ notifications: [{ id: TEST_NOTIFICATION_ID }] });
-  const at = new Date(Date.now() + 1200);
+  const notification = buildNotification({ id: TEST_NOTIFICATION_ID, at: new Date(), preferences, kind: TEST_KIND });
+  delete notification.schedule;
   await LocalNotifications.schedule({
-    notifications: [buildNotification({ id: TEST_NOTIFICATION_ID, at, preferences, kind: TEST_KIND })],
+    notifications: [notification],
   });
 }
 
-export function previewRingtone(ringtoneId) {
+export function previewRingtone(ringtoneId, onEnded) {
   const ringtone = RINGTONES.find(item => item.id === ringtoneId) || RINGTONES[0];
-  previewAudio?.pause();
+  stopRingtonePreview();
   previewAudio = new Audio(`/sounds/${ringtone.file.replace(/\.wav$/, '.mp3')}`);
   previewAudio.volume = 0.75;
+  previewAudio.onended = () => {
+    previewAudio = undefined;
+    onEnded?.();
+  };
   return previewAudio.play();
+}
+
+export function stopRingtonePreview() {
+  if (!previewAudio) return;
+  previewAudio.pause();
+  previewAudio.currentTime = 0;
+  previewAudio = undefined;
 }
 
 export function formatNextReminder(value) {
