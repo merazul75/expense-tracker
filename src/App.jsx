@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, CalendarDays, Car, Check, Clock3, Coffee, Coins, Edit2, Film, GraduationCap, HeartPulse, Home, Package, PiggyBank, Plus, Settings, ShoppingBag, SlidersHorizontal, Tag, Trash2, TrendingUp, Wallet, X, Zap } from 'lucide-react';
+import { Bell, BellRing, CalendarDays, Car, Check, Clock3, Coffee, Coins, Edit2, Film, GraduationCap, HeartPulse, Home, Package, PiggyBank, Play, Plus, Settings, ShoppingBag, SlidersHorizontal, Tag, Trash2, TrendingUp, Volume2, VolumeX, Wallet, X, Zap } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import './App.css';
 import splashArtwork from './assets/splash-wallet.webp';
+import { currentTimeZone, dismissDeliveredReminder, formatNextReminder, getReminderRuntimeStatus, initializeReminderNotifications, isNativeNotificationPlatform, loadReminderPreferences, persistReminderPreferences, previewRingtone, requestNotificationPermission, RINGTONES, scheduleSnooze, sendTestNotification, syncReminderSchedule } from './reminders';
 
 const CURRENCIES = [{code:'BDT',symbol:'৳',name:'Bangladeshi Taka'},{code:'USD',symbol:'$',name:'US Dollar'},{code:'EUR',symbol:'€',name:'Euro'},{code:'GBP',symbol:'£',name:'British Pound'},{code:'JPY',symbol:'¥',name:'Japanese Yen'}];
 const BASE_CATEGORIES = [
@@ -31,11 +32,15 @@ function App(){
   const [name,setName]=useState(()=>localStorage.getItem('userName')||'');
   const [avatar,setAvatar]=useState(()=>localStorage.getItem('userAvatar')||'');
   const [customCats,setCustomCats]=useState(()=>JSON.parse(localStorage.getItem('customCategories')||'[]'));
+  const [reminderPrefs,setReminderPrefs]=useState(loadReminderPreferences);
+  const [reminderStatus,setReminderStatus]=useState({permission:'checking',next:null,native:isNativeNotificationPlatform()});
   const [onboarding,setOnboarding]=useState(()=>localStorage.getItem('onboardingCompleted')!=='true');
-  const [tab,setTab]=useState('home'),[filtersOpen,setFiltersOpen]=useState(false),[settingsOpen,setSettingsOpen]=useState(false),[expenseOpen,setExpenseOpen]=useState(false),[budgetOpen,setBudgetOpen]=useState(false);
+  const [tab,setTab]=useState('home'),[filtersOpen,setFiltersOpen]=useState(false),[settingsOpen,setSettingsOpen]=useState(false),[reminderOpen,setReminderOpen]=useState(false),[expenseOpen,setExpenseOpen]=useState(false),[budgetOpen,setBudgetOpen]=useState(false);
   const [editingId,setEditingId]=useState(null),[preset,setPreset]=useState('month'),[range,setRange]=useState(()=>presetRange('month')),[customRange,setCustomRange]=useState(()=>presetRange('month'));
   const [form,setForm]=useState({title:'',amount:'',category:'other',date:dateKey(new Date())});
+  const expensesRef=useRef(expenses),reminderPrefsRef=useRef(reminderPrefs);
   const categories=useMemo(()=>[...BASE_CATEGORIES,...customCats.map(c=>({...c,icon:Package}))],[customCats]);
+  useEffect(()=>{expensesRef.current=expenses;reminderPrefsRef.current=reminderPrefs},[expenses,reminderPrefs]);
   useEffect(()=>localStorage.setItem('expenses',JSON.stringify(expenses)),[expenses]);
   useEffect(()=>localStorage.setItem('monthlyBudgets',JSON.stringify(budgets)),[budgets]);
   useEffect(()=>localStorage.setItem('currency',JSON.stringify(currency)),[currency]);
@@ -43,6 +48,8 @@ function App(){
   useEffect(()=>localStorage.setItem('userAvatar',avatar),[avatar]);
   useEffect(()=>localStorage.setItem('customCategories',JSON.stringify(customCats)),[customCats]);
   useEffect(()=>{const timer=window.setTimeout(()=>setShowSplash(false),1800);return()=>window.clearTimeout(timer)},[]);
+  useEffect(()=>{let disposed=false,handle;const refresh=async()=>{if(document.visibilityState==='visible'){const prefs=loadReminderPreferences();const status=await syncReminderSchedule(prefs,expensesRef.current);if(!disposed)setReminderStatus(status)}};initializeReminderNotifications(async event=>{await dismissDeliveredReminder(event.notification?.id);if(event.actionId==='snooze'){await scheduleSnooze(reminderPrefsRef.current);setReminderStatus(await getReminderRuntimeStatus());return}if(event.actionId==='dismiss')return;const today=dateKey(new Date());setEditingId(null);setForm({title:'',amount:'',category:'other',date:today});setExpenseOpen(true)}).then(value=>{if(disposed)value?.remove();else handle=value}).catch(()=>{});getReminderRuntimeStatus().then(status=>!disposed&&setReminderStatus(status));document.addEventListener('visibilitychange',refresh);return()=>{disposed=true;handle?.remove();document.removeEventListener('visibilitychange',refresh)}},[]);
+  useEffect(()=>{let active=true;syncReminderSchedule(reminderPrefs,expenses).then(status=>active&&setReminderStatus(status)).catch(()=>{});return()=>{active=false}},[reminderPrefs,expenses]);
   const filtered=useMemo(()=>expenses.filter(e=>e.date>=range.from&&e.date<=range.to),[expenses,range]);
   const spent=useMemo(()=>filtered.reduce((s,e)=>s+Number(e.amount||0),0),[filtered]);
   const months=useMemo(()=>monthsBetween(range.from,range.to),[range]);
@@ -59,20 +66,23 @@ function App(){
   const saveExpense=e=>{e.preventDefault();const fallback=categories.find(c=>c.id===form.category)?.name||'Expense';const next={...form,title:form.title.trim()||fallback,amount:Number(form.amount)};setExpenses(v=>editingId?v.map(x=>x.id===editingId?{...next,id:editingId}:x):[...v,{...next,id:Date.now()}]);setExpenseOpen(false)};
   const removeExpense=id=>{setExpenses(v=>v.filter(e=>e.id!==id));if(editingId===id)setExpenseOpen(false)};
   const addCategory=n=>{const clean=n.trim();if(!clean)return null;const old=categories.find(c=>c.name.toLowerCase()===clean.toLowerCase());if(old)return old.id;const id=`custom-${Date.now()}`;setCustomCats(v=>[...v,{id,name:clean,color:'#64748b'}]);return id};
+  const saveReminder=async preferences=>{persistReminderPreferences(preferences);setReminderPrefs(preferences);const status=await syncReminderSchedule(preferences,expenses,{requestPermission:preferences.enabled});setReminderStatus(status);return status};
+  const grantReminderPermission=async()=>{await requestNotificationPermission();const status=await syncReminderSchedule(reminderPrefsRef.current,expensesRef.current);setReminderStatus(status);return status};
   return <><OpeningSplash visible={showSplash}/><main className="app-shell">
-    <Header name={name} avatar={avatar} setAvatar={setAvatar} onSettings={()=>setSettingsOpen(true)}/>
+    <Header name={name} avatar={avatar} setAvatar={setAvatar} reminderEnabled={reminderPrefs.enabled} onReminder={()=>setReminderOpen(true)} onSettings={()=>setSettingsOpen(true)}/>
     <button className="range-selector" onClick={()=>setFiltersOpen(true)}><CalendarDays size={20}/><span>{rangeLabel}</span><SlidersHorizontal size={18}/></button>
     {tab==='home'?<HomeView budget={budget} spent={spent} balance={balance} currency={currency} trend={trend} catData={catData} transactions={filtered} categories={categories} onEditBudget={()=>setBudgetOpen(true)} onEdit={editExpense} onDelete={removeExpense}/>:<ReportsView budget={budget} spent={spent} balance={balance} average={average} currency={currency} trend={trend} catData={catData} transactions={filtered} categories={categories} onEdit={editExpense} onDelete={removeExpense}/>} 
     {filtersOpen&&<FilterModal preset={preset} choose={choosePreset} range={customRange} setRange={setCustomRange} apply={preset==='custom'?applyCustom:()=>setFiltersOpen(false)} reset={reset} close={()=>setFiltersOpen(false)}/>} 
     {expenseOpen&&<ExpenseModal editingId={editingId} form={form} setForm={setForm} save={saveExpense} close={()=>setExpenseOpen(false)} remove={removeExpense} currency={currency} categories={categories} addCategory={addCategory}/>} 
     {budgetOpen&&<BudgetModal month={range.from.slice(0,7)} value={budgets[range.from.slice(0,7)]||0} currency={currency} close={()=>setBudgetOpen(false)} save={v=>{setBudgets(x=>({...x,[range.from.slice(0,7)]:v}));setBudgetOpen(false)}}/>}
+    {reminderOpen&&<ReminderModal preferences={reminderPrefs} status={reminderStatus} expenses={expenses} onSave={saveReminder} onPermission={grantReminderPermission} onStatus={setReminderStatus} close={()=>setReminderOpen(false)}/>} 
     {settingsOpen&&<SettingsModal name={name} setName={setName} currency={currency} setCurrency={setCurrency} close={()=>setSettingsOpen(false)}/>} 
     {onboarding&&<OnboardingModal complete={(n,c)=>{setName(n);setCurrency(c);localStorage.setItem('onboardingCompleted','true');setOnboarding(false)}}/>}
-  </main>{!filtersOpen&&!settingsOpen&&!expenseOpen&&!budgetOpen&&!onboarding&&<BottomNav tab={tab} setTab={setTab} onAdd={addExpense}/>}</>;
+  </main>{!filtersOpen&&!settingsOpen&&!reminderOpen&&!expenseOpen&&!budgetOpen&&!onboarding&&<BottomNav tab={tab} setTab={setTab} onAdd={addExpense}/>}</>;
 }
 
 const OpeningSplash=({visible})=>visible?<div className="opening-splash" role="status" aria-label="Opening Expense Tracker"><img src={splashArtwork} alt=""/><div className="splash-flash"/><div className="splash-brand"><strong>Expense Tracker</strong><span>Track smarter. Spend better.</span></div></div>:null;
-const Header=({name,avatar,setAvatar,onSettings})=>{const ref=useRef(null),display=name||'Your Name',initials=display.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';return <header className="profile-header"><button className="avatar-button" onClick={()=>ref.current?.click()}>{avatar?<img src={avatar} alt=""/>:initials}</button><input ref={ref} hidden type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(f?.type.startsWith('image/')){const r=new FileReader();r.onload=()=>setAvatar(String(r.result||''));r.readAsDataURL(f)}}}/><div className="profile-copy"><span>{g},</span><strong>{display}</strong></div><div className="header-actions"><button aria-label="Notifications"><Bell size={21}/><i/></button><button onClick={onSettings} aria-label="Settings"><Settings size={21}/></button></div></header>};
+const Header=({name,avatar,setAvatar,reminderEnabled,onReminder,onSettings})=>{const ref=useRef(null),display=name||'Your Name',initials=display.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';return <header className="profile-header"><button className="avatar-button" onClick={()=>ref.current?.click()}>{avatar?<img src={avatar} alt=""/>:initials}</button><input ref={ref} hidden type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(f?.type.startsWith('image/')){const r=new FileReader();r.onload=()=>setAvatar(String(r.result||''));r.readAsDataURL(f)}}}/><div className="profile-copy"><span>{g},</span><strong>{display}</strong></div><div className="header-actions"><button onClick={onReminder} aria-label="Daily reminder settings"><Bell size={21}/>{reminderEnabled&&<i/>}</button><button onClick={onSettings} aria-label="Settings"><Settings size={21}/></button></div></header>};
 const Stat=({label,value,icon,tone,edit})=><div className={`summary-stat ${tone} ${edit?'editable':''}`} onClick={edit} role={edit?'button':undefined} tabIndex={edit?0:undefined} onKeyDown={event=>edit&&event.key==='Enter'&&edit()}><span className="stat-icon">{React.createElement(icon,{size:19})}</span><div className="stat-copy"><small>{label}</small><strong className={tone==='danger'?'danger-text':''}>{value}</strong></div></div>;
 const Trend=({data,currency})=><div className="trend-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={data} margin={{top:24,right:6,left:0,bottom:0}}><CartesianGrid vertical={false} stroke="#dce7f5" strokeDasharray="5 5"/><XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={11} interval={0}/><YAxis tickLine={false} axisLine={false} fontSize={10} width={34} domain={[0,max=>max?Math.ceil(max*1.2):1]} tickFormatter={v=>v>=1000?`${Math.round(v/1000)}K`:v}/><Tooltip formatter={v=>[`${currency.symbol}${money(v)}`,'Spent']}/><Bar dataKey="value" radius={[6,6,2,2]} maxBarSize={65}>{data.map((item,index)=><Cell key={`${item.label}-${index}`} fill={index===data.length-1?'#0878f9':'#91c3f4'}/>) }<LabelList dataKey="value" position="top" fill="#0f172a" fontSize={10} fontWeight={700} formatter={value=>value>0?`${currency.symbol}${value>=1000?`${Math.round(value/1000)}K`:money(value)}`:''}/></Bar></BarChart></ResponsiveContainer></div>;
 const Summary=({budget,spent,balance,currency,trend,onEditBudget})=><section className="summary-card"><div className="summary-stats"><Stat label="Budget" value={`${currency.symbol}${money(budget)}`} icon={Wallet} tone="blue" edit={onEditBudget}/><Stat label="Spent" value={`${currency.symbol}${money(spent)}`} icon={Coins} tone="violet"/><Stat label="Balance" value={`${balance<0?'-':''}${currency.symbol}${money(Math.abs(balance))}`} icon={TrendingUp} tone={balance<0?'danger':'green'}/></div><Trend data={trend} currency={currency}/></section>;
@@ -101,6 +111,37 @@ const ExpenseModal=({editingId,form,setForm,save,close,remove,currency,categorie
       <button className="primary-btn full-btn expense-save"><Check size={17}/>{editingId?'Update expense':`Save expense${form.amount?` · ${currency.symbol}${money(form.amount)}`:''}`}</button>
       {editingId&&<button type="button" className="delete-btn" onClick={()=>remove(editingId)}><Trash2 size={16}/> Delete expense</button>}
     </form>
+  </Modal>
+};
+
+const ReminderSwitch=({checked,onChange,label,text,icon:Icon})=><div className="reminder-setting-row"><span className="reminder-setting-icon">{Icon&&<Icon size={18}/>}</span><div><strong>{label}</strong><small>{text}</small></div><button type="button" className={`reminder-switch ${checked?'active':''}`} role="switch" aria-checked={checked} aria-label={label} onClick={()=>onChange(!checked)}><i/></button></div>;
+
+const ReminderModal=({preferences,status,onSave,onPermission,onStatus,close})=>{
+  const [draft,setDraft]=useState(preferences),[busy,setBusy]=useState(''),[message,setMessage]=useState('');
+  const permissionGranted=status.permission==='granted';
+  const permissionLabel=status.permission==='checking'?'Checking…':permissionGranted?'Allowed':status.permission==='unsupported'?'Unavailable':'Not allowed';
+  const run=async(type,task)=>{setBusy(type);setMessage('');try{const result=await task();if(result)onStatus(result);setMessage(type==='test'?'Test notification scheduled.':'Reminder settings saved.')}catch(error){setMessage(error?.message||'Unable to update reminders.')}finally{setBusy('')}};
+  const save=()=>run('save',()=>onSave(draft));
+  const grant=()=>run('permission',onPermission);
+  const test=()=>run('test',async()=>{await sendTestNotification(draft);return getReminderRuntimeStatus()});
+  return <Modal close={close} className="reminder-modal">
+    <Heading icon={BellRing} title="Daily reminder" text="A quick nudge to keep your expenses complete."/>
+    <div className="reminder-status-grid">
+      <div><small>Permission</small><strong className={permissionGranted?'status-ok':'status-warn'}>{permissionLabel}</strong></div>
+      <div><small>Next reminder</small><strong>{draft.enabled?formatNextReminder(status.next):'Turned off'}</strong></div>
+    </div>
+    <ReminderSwitch checked={draft.enabled} onChange={enabled=>setDraft(value=>({...value,enabled}))} label="Daily reminder" text="Works offline after it is scheduled." icon={Bell}/>
+    <label className="reminder-time-label">Reminder time <span>{currentTimeZone()}</span><input type="time" value={draft.time} onChange={event=>setDraft(value=>({...value,time:event.target.value}))}/></label>
+    <ReminderSwitch checked={draft.smart} onChange={smart=>setDraft(value=>({...value,smart}))} label="Smart reminder" text="Only remind me if I have not added an expense today." icon={Check}/>
+    <ReminderSwitch checked={draft.soundEnabled} onChange={soundEnabled=>setDraft(value=>({...value,soundEnabled}))} label="Reminder sound" text="Use a bundled ringtone with the notification." icon={draft.soundEnabled?Volume2:VolumeX}/>
+    <fieldset className={`ringtone-picker ${draft.soundEnabled?'':'disabled'}`} disabled={!draft.soundEnabled}>
+      <legend>Ringtone</legend>
+      <div className="ringtone-select-row"><div className="ringtone-select"><Volume2 size={17}/><select value={draft.ringtone} onChange={event=>setDraft(value=>({...value,ringtone:event.target.value}))}>{RINGTONES.map(ringtone=><option value={ringtone.id} key={ringtone.id}>{ringtone.name}</option>)}</select></div><button type="button" className="ringtone-preview" aria-label="Preview selected ringtone" onClick={()=>previewRingtone(draft.ringtone)}><Play size={15} fill="currentColor"/><span>Preview</span></button></div>
+    </fieldset>
+    {!permissionGranted&&<button type="button" className="permission-btn" onClick={grant} disabled={Boolean(busy)}><Bell size={16}/>{busy==='permission'?'Requesting…':'Allow notifications'}</button>}
+    <div className="reminder-actions"><button type="button" className="secondary-btn" onClick={test} disabled={Boolean(busy)}><BellRing size={16}/>{busy==='test'?'Sending…':'Test notification'}</button><button type="button" className="primary-btn" onClick={save} disabled={Boolean(busy)}><Check size={16}/>{busy==='save'?'Saving…':'Save'}</button></div>
+    {message&&<p className="reminder-feedback" role="status">{message}</p>}
+    <p className="reminder-note">{status.native?'Scheduled on this device for the next 30 days and refreshed whenever the app opens.':'Browser notifications require the app/browser to be available; install the Android app for background reminders.'}</p>
   </Modal>
 };
 

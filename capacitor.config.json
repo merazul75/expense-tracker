@@ -1,5 +1,12 @@
 {
   "appId": "com.yourname.expensetracker",
   "appName": "ExpenseTracker",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_wallet",
+      "iconColor": "#1677F3",
+      "presentationOptions": ["badge", "sound", "banner", "list"]
+    }
+  }
 }

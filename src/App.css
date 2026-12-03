@@ -255,3 +255,49 @@ body{
   .easy-expense-modal .category-picker{margin-bottom:.5rem}
   .easy-expense-modal .category-picker button{min-height:43px}
 }
+
+/* Compact daily reminder settings */
+.reminder-modal{max-width:480px;padding:1rem 1.1rem}
+.reminder-modal .modal-heading{margin-bottom:.7rem}
+.reminder-modal .modal-heading h2{font-size:1.08rem}
+.reminder-modal .modal-heading p{font-size:.75rem}
+.reminder-status-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:.5rem;margin-bottom:.6rem}
+.reminder-status-grid>div{min-width:0;padding:.58rem .68rem;border:1px solid rgba(255,255,255,.94);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(224,237,255,.62))}
+.reminder-status-grid small{display:block;margin-bottom:.18rem;color:#6b7890;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.reminder-status-grid strong{display:block;overflow:hidden;color:#1b2b43;font-size:.72rem;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.reminder-status-grid .status-ok{color:#07966a}.reminder-status-grid .status-warn{color:#bd5c13}
+.reminder-setting-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:.55rem;padding:.55rem .15rem;border-bottom:1px solid #d8e3f1}
+.reminder-setting-icon{display:grid;width:32px;height:32px;place-items:center;border-radius:10px;background:#e5f0ff;color:#1476ed}
+.reminder-setting-row strong,.reminder-setting-row small{display:block}
+.reminder-setting-row strong{color:#203149;font-size:.78rem}.reminder-setting-row small{margin-top:.12rem;color:#6c7a91;font-size:.65rem;line-height:1.25}
+.reminder-switch{position:relative;width:42px;height:24px;padding:0;border:0;border-radius:99px;background:#cbd5e1;transition:background .18s;cursor:pointer}
+.reminder-switch i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 2px 5px #1e3a5f33;transition:transform .18s}
+.reminder-switch.active{background:#1677f3}.reminder-switch.active i{transform:translateX(18px)}
+.reminder-modal .reminder-time-label{position:relative;margin:.6rem 0 .15rem;padding-left:2.55rem;color:#203149;font-size:.76rem}
+.reminder-time-label:before{content:"";position:absolute;left:.15rem;top:.05rem;width:32px;height:32px;border-radius:10px;background:#e5f0ff}
+.reminder-time-label:after{content:"◷";position:absolute;left:.64rem;top:.38rem;color:#1476ed;font-size:1rem;font-weight:700}
+.reminder-time-label span{display:block;overflow:hidden;max-width:65%;margin-top:.12rem;color:#6c7a91;font-size:.64rem;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.reminder-modal .reminder-time-label input{position:absolute;right:0;top:-.25rem;width:128px;min-height:40px;margin:0;padding:.45rem .55rem;text-align:center}
+.ringtone-picker{padding:0;margin:.65rem 0 0;border:0}
+.ringtone-picker legend{margin-bottom:.35rem;color:#293a53;font-size:.72rem;font-weight:700}
+.ringtone-select-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem}
+.ringtone-select{position:relative;display:flex;align-items:center}
+.ringtone-select>svg{position:absolute;left:.72rem;z-index:1;color:#1677f3;pointer-events:none}
+.reminder-modal .ringtone-select select{min-height:42px;margin:0;padding:.55rem 2rem .55rem 2.35rem;border-radius:11px;font-size:.72rem;font-weight:700}
+.ringtone-preview{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:42px;padding:0 .75rem;border:1px solid #b8d5fb;border-radius:11px;background:#e6f1ff;color:#0965d8;font-size:.7rem;font-weight:750;cursor:pointer}
+.ringtone-picker.disabled{opacity:.45}
+.permission-btn{display:flex;align-items:center;justify-content:center;gap:.35rem;width:100%;min-height:38px;margin-top:.6rem;border:1px solid #b8d5fb;border-radius:11px;background:#e6f1ff;color:#0965d8;font-size:.72rem;font-weight:750}
+.reminder-actions{display:grid;grid-template-columns:1.25fr .75fr;gap:.5rem;margin-top:.65rem}
+.reminder-actions button{display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:42px;font-size:.74rem}
+.reminder-actions button:disabled,.permission-btn:disabled{cursor:wait;opacity:.62}
+.reminder-feedback{margin:.5rem 0 0;color:#167048;font-size:.68rem;font-weight:650;text-align:center}
+.reminder-note{margin:.48rem 0 0;color:#708097;font-size:.61rem;line-height:1.35;text-align:center}
+@media(max-width:520px){
+  .modal-overlay:has(.reminder-modal){align-items:flex-end;padding:0}
+  .reminder-modal{width:100%;max-height:94dvh;padding:.8rem .9rem calc(.8rem + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+  .reminder-modal:before{content:"";display:block;width:34px;height:4px;margin:-.3rem auto .55rem;border-radius:99px;background:#c4cedd}
+  .reminder-modal .modal-heading>svg{display:none}
+  .reminder-modal .modal-heading p{display:none}
+  .reminder-status-grid{margin-bottom:.4rem}
+}
+@media(max-width:360px){.reminder-setting-row small{display:none}.ringtone-preview span{display:none}.ringtone-preview{width:42px;padding:0}.reminder-modal .reminder-time-label input{width:112px}}
